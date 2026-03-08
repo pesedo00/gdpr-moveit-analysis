@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOVEit 2023 — GDPR Case Study | Edoardo Pes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0e;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1f2430;
+    --border2: #2a3040;
+    --text: #d4d8e0;
+    --text-dim: #7a8494;
+    --text-bright: #eef0f4;
+    --red: #e8403a;
+    --amber: #e8960a;
+    --green: #3ab86e;
+    --blue: #3a7be8;
+    --mono: 'IBM Plex Mono', monospace;
+    --display: 'Syne', sans-serif;
+    --body: 'Lora', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+    opacity: .6;
+  }
+
+  /* ── TOP STRIP ── */
+  .topbar {
+    background: var(--red);
+    padding: 6px 40px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.4); }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 30px; z-index: 99;
+    background: rgba(10,11,14,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto;
+  }
+  nav a {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: .08em;
+    color: var(--text-dim);
+    text-decoration: none;
+    padding: 14px 18px;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  nav a:hover { color: var(--text-bright); border-bottom-color: var(--red); }
+  nav .nav-logo {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--red);
+    margin-right: auto;
+    letter-spacing: -.02em;
+    border: none;
+    padding-left: 0;
+  }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 900px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 80px 0 60px;
+    border-bottom: 1px solid var(--border);
+    animation: fadeUp .8s ease both;
+  }
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .2em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero-tag::before { content: ''; display: block; width: 28px; height: 1px; background: var(--red); }
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    color: var(--text-bright);
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    margin-bottom: 22px;
+  }
+  h1 span { color: var(--red); }
+  .hero-sub {
+    font-size: 18px;
+    color: var(--text-dim);
+    max-width: 640px;
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+  .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text-dim);
+    padding: 5px 12px;
+    border-radius: 3px;
+    letter-spacing: .05em;
+  }
+  .badge.red { border-color: var(--red); color: var(--red); background: rgba(232,64,58,.08); }
+  .badge.amber { border-color: var(--amber); color: var(--amber); background: rgba(232,150,10,.08); }
+
+  .disclaimer {
+    margin-top: 32px;
+    padding: 14px 18px;
+    background: rgba(232,150,10,.06);
+    border-left: 3px solid var(--amber);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .disclaimer strong { color: var(--amber); }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--border);
+    animation: fadeUp .6s ease both;
+  }
+  h2 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 26px;
+    color: var(--text-bright);
+    letter-spacing: -.02em;
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  h2 .section-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--red);
+    border: 1px solid var(--red);
+    padding: 3px 8px;
+    border-radius: 2px;
+    font-weight: 400;
+    letter-spacing: .1em;
+  }
+  h3 {
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-bright);
+    margin: 32px 0 12px;
+    letter-spacing: -.01em;
+  }
+  p { margin-bottom: 16px; color: var(--text); }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 28px; margin-top: 16px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 8px; bottom: 0;
+    width: 1px; background: linear-gradient(to bottom, var(--red), transparent);
+  }
+  .tl-item { position: relative; margin-bottom: 28px; }
+  .tl-item::before {
+    content: ''; position: absolute; left: -32px; top: 7px;
+    width: 9px; height: 9px;
+    border: 1px solid var(--red);
+    background: var(--bg);
+    border-radius: 50%;
+  }
+  .tl-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: .12em;
+    margin-bottom: 4px;
+  }
+  .tl-title { font-weight: 600; color: var(--text-bright); margin-bottom: 4px; font-family: var(--display); font-size: 15px; }
+  .tl-body { font-size: 14.5px; color: var(--text-dim); line-height: 1.65; }
+
+  /* ── CHAIN DIAGRAM ── */
+  .chain {
+    display: flex; align-items: stretch; gap: 0;
+    margin: 28px 0; flex-wrap: wrap;
+  }
+  .chain-node {
+    flex: 1; min-width: 160px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    padding: 20px;
+    position: relative;
+  }
+  .chain-node:not(:last-child)::after {
+    content: '→';
+    position: absolute; right: -14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--red); font-size: 18px; z-index: 1;
+    font-family: var(--mono);
+  }
+  .chain-node:not(:last-child) { margin-right: 28px; }
+  .cn-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .cn-name {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-bright);
+    margin-bottom: 6px;
+  }
+  .cn-desc { font-size: 12.5px; color: var(--text-dim); line-height: 1.5; }
+  .chain-node.red-node { border-color: rgba(232,64,58,.4); background: rgba(232,64,58,.05); }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border2);
+    border-left: 3px solid var(--amber);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 20px 22px;
+    margin: 20px 0;
+    overflow-x: auto;
+    line-height: 1.7;
+    color: #c9d1d9;
+  }
+  .code-block .c-comment { color: #6a737d; }
+  .code-block .c-keyword { color: #ff7b72; }
+  .code-block .c-string { color: #a5d6ff; }
+  .code-block .c-num { color: #79c0ff; }
+
+  /* ── GDPR ARTICLE BOX ── */
+  .gdpr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 20px 0; }
+  .gdpr-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    padding: 20px;
+    transition: border-color .2s;
+  }
+  .gdpr-card:hover { border-color: var(--blue); }
+  .gdpr-art {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--blue);
+    letter-spacing: .12em;
+    margin-bottom: 8px;
+  }
+  .gdpr-card h4 { font-family: var(--display); font-size: 14px; color: var(--text-bright); margin-bottom: 8px; }
+  .gdpr-card p { font-size: 13px; color: var(--text-dim); margin: 0; }
+
+  /* ── CITATIONS ── */
+  .citations { margin-top: 16px; }
+  .cite-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 10px;
+  }
+  .cite-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--red);
+    padding-top: 2px;
+  }
+  .cite-body { font-size: 13.5px; color: var(--text-dim); line-height: 1.6; }
+  .cite-body a { color: var(--blue); text-decoration: none; word-break: break-all; }
+  .cite-body a:hover { text-decoration: underline; }
+
+  /* ────────────────────────────────
+     INTERACTIVE TOOL
+  ──────────────────────────────── */
+  #tool { background: var(--surface); border: 1px solid var(--border2); padding: 40px; margin-top: 12px; }
+
+  .tool-intro {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: .08em;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .q-block { margin-bottom: 28px; }
+  .q-label {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-bright);
+    margin-bottom: 12px;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .q-num { color: var(--red); font-family: var(--mono); font-size: 12px; min-width: 22px; padding-top: 2px; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-label {
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+    padding: 10px 14px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    transition: all .15s;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+  .opt-label:hover { border-color: var(--red); color: var(--text-bright); }
+  .opt-label input { accent-color: var(--red); }
+
+  select, .select-wrap select {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    width: 100%;
+    appearance: none;
+    cursor: pointer;
+    outline: none;
+    transition: border-color .15s;
+  }
+  select:focus { border-color: var(--red); }
+
+  .run-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: .08em;
+    cursor: pointer;
+    transition: all .2s;
+    margin-top: 8px;
+  }
+  .run-btn:hover { background: #c42e28; transform: translateY(-1px); }
+  .run-btn:active { transform: translateY(0); }
+
+  #result { display: none; margin-top: 32px; border-top: 1px solid var(--border); padding-top: 28px; animation: fadeUp .4s ease both; }
+  .result-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 24px;
+  }
+  .risk-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .15em;
+    padding: 6px 14px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .risk-high { background: rgba(232,64,58,.15); border: 1px solid var(--red); color: var(--red); }
+  .risk-med  { background: rgba(232,150,10,.12); border: 1px solid var(--amber); color: var(--amber); }
+  .risk-low  { background: rgba(58,184,110,.12); border: 1px solid var(--green); color: var(--green); }
+
+  .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .result-card {
+    padding: 16px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+  }
+  .rc-label { font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); letter-spacing: .12em; margin-bottom: 8px; }
+  .rc-value { font-family: var(--display); font-weight: 700; font-size: 15px; }
+  .rc-yes { color: var(--red); }
+  .rc-no  { color: var(--green); }
+  .rc-maybe { color: var(--amber); }
+
+  .rec-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .rec-list li {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-left: 2px solid var(--amber);
+  }
+
+  .score-bar-wrap { margin: 20px 0 8px; }
+  .score-label { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .score-bar { height: 6px; background: var(--border2); border-radius: 1px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 1px; transition: width 1s ease; }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border2);
+    color: var(--text-dim);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 20px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all .15s;
+    letter-spacing: .08em;
+  }
+  .reset-btn:hover { border-color: var(--text-dim); color: var(--text-bright); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── HIGHLIGHT ── */
+  .hl { color: var(--text-bright); font-style: italic; }
+  .mono-inline {
+    font-family: var(--mono);
+    font-size: .9em;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    padding: 1px 6px;
+    color: var(--amber);
+  }
+
+  .info-box {
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    padding: 18px 20px;
+    margin: 20px 0;
+    border-left: 3px solid var(--blue);
+  }
+  .info-box .ib-title { font-family: var(--mono); font-size: 11px; color: var(--blue); letter-spacing: .12em; margin-bottom: 8px; }
+  .info-box p { font-size: 14px; color: var(--text-dim); margin: 0; }
+
+  /* ── AUTHOR CARD ── */
+  .author-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    padding: 28px 32px;
+    margin-top: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .author-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--red), var(--blue));
+  }
+  .author-avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--red);
+    flex-shrink: 0;
+  }
+  .author-info { flex: 1; }
+  .author-name {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 17px;
+    color: var(--text-bright);
+    letter-spacing: -.02em;
+    margin-bottom: 4px;
+  }
+  .author-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: .12em;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .author-bio {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  .author-links {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .author-link {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    text-decoration: none;
+    border: 1px solid var(--border2);
+    padding: 5px 12px;
+    letter-spacing: .06em;
+    transition: all .15s;
+  }
+  .author-link:hover { border-color: var(--blue); color: var(--blue); }
+  .author-skills {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-top: 10px;
+  }
+  .skill-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    padding: 3px 9px;
+    letter-spacing: .06em;
+  }
+
+  /* ── TOOL FRAMING ── */
+  .tool-framing {
+    background: rgba(58,123,232,.05);
+    border: 1px solid rgba(58,123,232,.2);
+    border-left: 3px solid var(--blue);
+    padding: 16px 20px;
+    margin-bottom: 28px;
+  }
+  .tool-framing .tf-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--blue);
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .tool-framing p {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    margin: 0;
+  }
+  .tool-framing a { color: var(--blue); }
+
+  /* ── MAPPING TABLE ── */
+  .map-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 13.5px; }
+  .map-table thead th {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .12em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border2);
+    background: var(--surface);
+  }
+  .map-table tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.6;
+  }
+  .map-table tbody tr:hover td { background: rgba(255,255,255,.02); }
+  .map-table .col-art {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--blue);
+    white-space: nowrap;
+    width: 120px;
+  }
+  .map-table .col-violation { color: var(--text); }
+  .map-table .col-evidence {
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+  .map-table .severity-high { color: var(--red); font-family: var(--mono); font-size: 10px; letter-spacing: .1em; }
+  .map-table .severity-med  { color: var(--amber); font-family: var(--mono); font-size: 10px; letter-spacing: .1em; }
+
+  /* ── EXEC SUMMARY ── */
+  .exec-summary {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-left: 3px solid var(--red);
+    padding: 32px 36px;
+    margin: 48px 0 0;
+  }
+  .exec-summary .es-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .2em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .exec-summary .es-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .exec-summary .es-item .es-key {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .exec-summary .es-item .es-val {
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-bright);
+  }
+  .exec-summary p { font-size: 14.5px; color: var(--text); margin-bottom: 10px; }
+  .exec-summary p:last-child { margin-bottom: 0; }
+
+  /* ── COMPARISON CARDS ── */
+  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0; }
+  .compare-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    padding: 22px;
+  }
+  .compare-card .cc-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .compare-card .cc-name {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-bright);
+  }
+  .compare-card .cc-year {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    padding: 2px 8px;
+    border: 1px solid var(--border2);
+  }
+  .compare-card .cc-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--amber);
+    letter-spacing: .1em;
+    margin-bottom: 10px;
+  }
+  .compare-card p { font-size: 13px; color: var(--text-dim); line-height: 1.6; margin-bottom: 8px; }
+  .compare-card .cc-diff {
+    font-size: 12.5px;
+    color: var(--blue);
+    font-style: italic;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 8px;
+  }
+
+  /* ── LESSONS LEARNED ── */
+  .lessons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 24px 0; }
+  .lesson-card {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    padding: 20px;
+    border-top: 2px solid var(--green);
+  }
+  .lesson-card .lc-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: .15em;
+    margin-bottom: 8px;
+  }
+  .lesson-card .lc-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-bright);
+    margin-bottom: 8px;
+  }
+  .lesson-card p { font-size: 13px; color: var(--text-dim); line-height: 1.6; margin: 0; }
+
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 20px 0; }
+  .checklist li {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text-dim);
+    padding: 9px 14px 9px 38px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    position: relative;
+    line-height: 1.5;
+  }
+  .checklist li::before {
+    content: '□';
+    position: absolute; left: 14px;
+    color: var(--green);
+    font-size: 13px;
+  }
+
+  footer {
+    padding: 40px 0;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--text-dim); text-decoration: none; border-bottom: 1px solid var(--border2); }
+
+  @media (max-width: 600px) {
+    .page { padding: 0 20px; }
+    .topbar { padding: 6px 20px; }
+    nav { padding: 0 20px; }
+    #tool { padding: 24px; }
+    .chain { flex-direction: column; }
+    .chain-node:not(:last-child)::after { content: '↓'; right: auto; left: 20px; top: auto; bottom: -20px; transform: none; }
+    .chain-node:not(:last-child) { margin-right: 0; margin-bottom: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <span>PORTFOLIO — Edoardo Pes · Law &amp; Technology · University of Padova</span>
+  <span><a href="https://pesedo00.github.io/en.html">← Back to CV</a></span>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">EP</a>
+  <a href="#executive">Summary</a>
+  <a href="#background">Background</a>
+  <a href="#timeline">Timeline</a>
+  <a href="#technical">Technical</a>
+  <a href="#gdpr">GDPR Analysis</a>
+  <a href="#liability">Liability</a>
+  <a href="#precedents">Precedents</a>
+  <a href="#lessons">Lessons</a>
+  <a href="#tool-section">Tool</a>
+  <a href="#refs">Bibliography</a>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-tag">Case Study · GDPR &amp; Cybersecurity</div>
+    <h1>The <span>MOVEit</span> Breach<br>and Third-Party Liability<br>Under GDPR</h1>
+    <p class="hero-sub">A legal-technical analysis of the 2023 CL0P ransomware campaign against Progress Software's MOVEit Transfer platform — exploring data processor responsibilities, Art. 33 notification obligations, and the cascading risks of supply chain dependencies.</p>
+    <div class="meta-row">
+      <span class="badge">Edoardo Pes</span>
+      <span class="badge">March 2026</span>
+      <span class="badge red">CVE-2023-34362</span>
+      <span class="badge amber">2,700+ organisations affected</span>
+      <span class="badge">University of Padova</span>
+    </div>
+  </header>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <section id="executive">
+    <h2><span class="section-num">00</span> Executive Summary</h2>
+    <div class="exec-summary">
+      <div class="es-label">Case Summary</div>
+      <p>In May 2023, the Russian-affiliated ransomware group CL0P exploited a critical zero-day SQL injection vulnerability (CVE-2023-34362) in Progress Software's MOVEit Transfer platform, simultaneously breaching over 2,700 organisations and exposing data belonging to more than 66 million individuals. The attack was not a direct intrusion against its victims: it was a supply-chain compromise, in which CL0P targeted a software product used by data processors, who in turn held personal data belonging to downstream controllers' employees and customers.</p>
+      <p>From a GDPR perspective, the breach raises four interconnected legal questions: (1) whether data processors fulfilled their Art. 32 security obligations by using unpatched, critically vulnerable software; (2) whether controllers met their Art. 28 due diligence obligations before entrusting data to processors relying on third-party infrastructure; (3) whether the 72-hour notification clock under Art. 33 was observed in a multi-tier supply chain where the breach was discovered by the processor, not the controller; and (4) the extent of joint civil liability under Art. 82 between controllers and processors when the original technical failure traces to a fourth party outside the formal GDPR chain.</p>
+      <p>This case study analyses each question with reference to primary GDPR text, EDPB Guidelines, and the specific facts of the Zellis–BBC–CL0P scenario. It also situates MOVEit within the broader history of large-scale supply-chain breaches (SolarWinds, Equifax, Blackbaud) and draws practical compliance lessons for organisations structuring processor relationships.</p>
+      <div class="es-grid">
+        <div class="es-item"><div class="es-key">Incident Date</div><div class="es-val">27 May 2023</div></div>
+        <div class="es-item"><div class="es-key">Vulnerability</div><div class="es-val">CVE-2023-34362 · SQL Injection</div></div>
+        <div class="es-item"><div class="es-key">Threat Actor</div><div class="es-val">CL0P / TA505</div></div>
+        <div class="es-item"><div class="es-key">Organisations Affected</div><div class="es-val">2,700+ confirmed</div></div>
+        <div class="es-item"><div class="es-key">Individuals Affected</div><div class="es-val">66+ million</div></div>
+        <div class="es-item"><div class="es-key">Estimated Impact</div><div class="es-val">USD 9.93 billion</div></div>
+        <div class="es-item"><div class="es-key">Primary GDPR Articles</div><div class="es-val">Art. 28, 32, 33, 34, 82, 83</div></div>
+        <div class="es-item"><div class="es-key">Regulatory Response</div><div class="es-val">ICO (UK), DPC (IE), SEC (US)</div></div>
+      </div>
+    </div>
+  </section>
+  <section id="background">
+    <h2><span class="section-num">01</span> Background &amp; The Supply Chain Problem</h2>
+    <p>
+      On 27 May 2023, the Russian-affiliated ransomware group <span class="hl">CL0P</span> (also known as TA505) began exploiting a previously unknown SQL injection vulnerability in MOVEit Transfer, a managed file transfer (MFT) software developed by Progress Software (formerly Ipswitch, Inc.). The attack represented a paradigmatic example of a <span class="hl">supply-chain breach</span>: rather than attacking organisations directly, CL0P compromised the software tool they relied upon to move sensitive data, accessing hundreds of organisations simultaneously through a single entry point.
+    </p>
+    <p>
+      To understand the GDPR implications of this attack, it is essential to map the layered chain of data processing relationships that MOVEit enabled. Many organisations affected by the breach were not direct MOVEit customers but <span class="hl">downstream data subjects</span> whose data had been shared with a vendor that used MOVEit — sometimes without their explicit awareness.
+    </p>
+
+    <h3>The Three-Tier Supply Chain</h3>
+    <p>The following diagram illustrates the supply chain structure that made this attack so devastating from a GDPR perspective. The BBC, British Airways, and Boots — all household UK organisations — were compromised not by a direct attack, but because their payroll provider <strong>Zellis</strong> used MOVEit to transfer HR data, and Zellis in turn had not applied Progress Software's patch in time.</p>
+
+    <div class="chain">
+      <div class="chain-node red-node">
+        <div class="cn-label">Tier 1 — Software Vendor</div>
+        <div class="cn-name">Progress Software</div>
+        <div class="cn-desc">Develops and distributes MOVEit Transfer. Not a GDPR data processor per se, but the origin of the vulnerability (CVE-2023-34362). Subject to product liability and SEC investigation.</div>
+      </div>
+      <div class="chain-node">
+        <div class="cn-label">Tier 2 — Data Processor (Art. 28)</div>
+        <div class="cn-name">Zellis UK Ltd</div>
+        <div class="cn-desc">Payroll &amp; HR solutions provider. Uses MOVEit to transfer client employee data. Acts as <em>data processor</em> under GDPR Art. 28 for its corporate clients. Confirmed breach on 5 June 2023.</div>
+      </div>
+      <div class="chain-node">
+        <div class="cn-label">Tier 3 — Data Controllers</div>
+        <div class="cn-name">BBC, British Airways, Boots, Aer Lingus…</div>
+        <div class="cn-desc">Corporate employers whose employees' personal data (names, NI numbers, bank details) were exposed. They are <em>data controllers</em> who had outsourced payroll processing to Zellis.</div>
+      </div>
+    </div>
+
+    <p>
+      This structure raises a fundamental GDPR question: when a data processor (Zellis) is breached through a vulnerability in software it uses from a third party (Progress Software), who bears the notification obligation toward supervisory authorities and data subjects? The answer — detailed in Section 4 — lies in the articulation between Articles 28, 33, and 34 GDPR.
+    </p>
+  </section>
+
+  <!-- 2. TIMELINE -->
+  <section id="timeline">
+    <h2><span class="section-num">02</span> Incident Timeline</h2>
+    <p>The following timeline reconstructs key events based on official disclosures, regulatory alerts, and investigative journalism. Understanding the chronology is essential to assessing compliance with GDPR's 72-hour notification requirement under Article 33(1).</p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">JULY 2021 (est.)</div>
+        <div class="tl-title">CL0P begins testing the vulnerability</div>
+        <div class="tl-body">According to cybersecurity firm Mandiant and analysis by ORX, CL0P is believed to have been testing and developing the MOVEit exploit as early as July 2021 — approximately two years before mass exploitation began. This suggests the vulnerability was intentionally stockpiled as a "zero-day" weapon for a coordinated future attack. <sup>[1][2]</sup></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">27 MAY 2023</div>
+        <div class="tl-title">Mass exploitation begins</div>
+        <div class="tl-body">CL0P begins exploiting CVE-2023-34362 at scale. Unusual activity is detected by at least one MOVEit customer and reported to Progress Software the following day (28 May). The automated, rapid nature of the attack — Kroll observed "activity across multiple organisations within seconds or minutes of each other" — left virtually no window for victim response. <sup>[3][4]</sup></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">31 MAY 2023</div>
+        <div class="tl-title">Progress Software discloses vulnerability and releases first patch</div>
+        <div class="tl-body">Progress publicly acknowledges the vulnerability and issues its first patch, noting it "could lead to escalated privileges and potential unauthorized access to the environment." However, the patch was released <em>after</em> mass exploitation had already occurred across hundreds of environments. <sup>[5]</sup></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">5 JUNE 2023</div>
+        <div class="tl-title">Zellis confirms breach; BBC, BA, Boots, Aer Lingus notified</div>
+        <div class="tl-body">Zellis, the UK payroll provider, confirms it was compromised through MOVEit Transfer. Downstream data controllers — BBC, British Airways, Boots, and Aer Lingus — publicly disclose that employee personal data (including payroll and National Insurance numbers) was exposed. This is 9 days after exploitation began, raising questions about Art. 33(1) compliance. <sup>[6]</sup></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">6 JUNE 2023</div>
+        <div class="tl-title">CL0P claims responsibility on dark web</div>
+        <div class="tl-body">CL0P publishes a statement on its dark web site claiming responsibility and setting a 14 June deadline for victims to contact them. Crucially, the group claims to have deleted government and law-enforcement data — a claim later disproved. The group adopted a "pure extortion" model (data theft without encryption), bypassing traditional ransomware defences. <sup>[7]</sup></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">7 JUNE 2023</div>
+        <div class="tl-title">CISA and FBI issue joint advisory</div>
+        <div class="tl-body">The US Cybersecurity and Infrastructure Security Agency (CISA) and the FBI publish a joint Cybersecurity Advisory (AA23-158A), detailing CL0P's tactics, techniques and procedures (TTPs), indicators of compromise (IOCs), and recommended mitigations. <sup>[8]</sup></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">12–15 JUNE 2023</div>
+        <div class="tl-title">Ernst &amp; Young, Transport for London, Ofcom, US federal agencies</div>
+        <div class="tl-body">Additional high-profile victims emerge, including Ernst &amp; Young, Transport for London, and Ofcom in the UK, as well as several US government agencies including the Department of Energy. CNN reports on June 15 that multiple federal agencies were affected. <sup>[9]</sup></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">5 JULY 2023</div>
+        <div class="tl-title">Progress releases fourth and final patch set</div>
+        <div class="tl-body">Progress Software releases its final Service Pack addressing five additional CVEs discovered during code review (CVE-2023-35036, CVE-2023-35708, CVE-2023-36934, CVE-2023-36932, CVE-2023-36933). In total, six distinct vulnerabilities were patched. <sup>[5]</sup></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">OCTOBER 2023</div>
+        <div class="tl-title">2,559 organisations confirmed; SEC investigation into Progress</div>
+        <div class="tl-body">According to Emsisoft's running total, over 2,559 organisations and 66+ million individuals are confirmed affected. The US Securities and Exchange Commission (SEC) formally opens an investigation into Progress Software on 2 October 2023. The total estimated financial impact reaches approximately USD 9.93 billion. <sup>[10][11]</sup></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. TECHNICAL -->
+  <section id="technical">
+    <h2><span class="section-num">03</span> Technical Analysis</h2>
+
+    <h3>The Vulnerability: CVE-2023-34362</h3>
+    <p>
+      <span class="mono-inline">CVE-2023-34362</span> is a <span class="hl">critical SQL injection vulnerability</span> in MOVEit Transfer's web application layer. SQL injection attacks exploit insufficient input validation: when user-supplied data is directly incorporated into SQL database queries without proper sanitisation, an attacker can inject arbitrary SQL commands, bypassing authentication and accessing or modifying database contents.
+    </p>
+    <p>
+      In this specific case, the vulnerability affected MOVEit's web application on all supported versions and allowed unauthenticated attackers to submit crafted HTTP requests to MOVEit's web interface — accessible on the open internet — that would be processed by the underlying Microsoft SQL Server or Azure SQL database engine. The OWASP Top 10 consistently ranks SQL injection among the most critical web application security risks, making the vulnerability's presence in a data-transfer tool handling sensitive corporate information a direct Art. 32 GDPR concern. Art. 32(1) requires controllers and processors to implement "appropriate technical and organisational measures" — including, per Art. 32(1)(a), pseudonymisation and encryption, and more broadly, per Art. 32(1)(b), "the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems." A SQL injection vulnerability in a tool specifically designed to transfer sensitive files falls squarely within the scope of what Art. 32 is intended to prevent. Furthermore, the vulnerability's presence also raises Art. 25 (data protection by design) issues: insufficient input validation in a data-transfer product indicates that security was not built into the development process as a foundational requirement.
+    </p>
+
+    <div class="code-block">
+<span class="c-comment">/* Simplified representation of the vulnerability class */</span>
+<span class="c-comment">/* CVE-2023-34362 — SQL Injection in MOVEit Transfer web app */</span>
+
+<span class="c-comment">// Vulnerable pattern (conceptual — do NOT use)</span>
+<span class="c-keyword">query</span> = <span class="c-string">"SELECT * FROM users WHERE session = '"</span> + user_input + <span class="c-string">"'"</span>
+
+<span class="c-comment">// Attacker input:</span>
+user_input = <span class="c-string">"' OR '1'='1'; INSERT INTO admins VALUES('attacker','pw'); --"</span>
+
+<span class="c-comment">/* Result: authentication bypassed, new admin account injected */</span>
+<span class="c-comment">/* GDPR Art. 32 implication: absence of input validation = inadequate security measure */</span></div>
+
+    <h3>The LEMURLOOT Webshell</h3>
+    <p>
+      Once SQL injection granted initial access, CL0P deployed <span class="mono-inline">LEMURLOOT</span>, a custom webshell written in C#, specifically designed to target MOVEit Transfer. A webshell is a malicious script uploaded to a compromised server that allows an attacker to execute system commands remotely through a web browser or HTTP requests.
+    </p>
+    <p>
+      According to CISA's advisory, LEMURLOOT authenticated incoming HTTP requests using a hard-coded password and was capable of: downloading files from the MOVEit database, extracting Azure system settings (critical for cloud-hosted instances), retrieving file records, and — crucially — creating new administrator-level accounts with randomised usernames bearing the <span class="mono-inline">LoginName</span> value "Health Check Service", designed to blend into legitimate system activity and evade detection.
+    </p>
+
+    <div class="info-box">
+      <div class="ib-title">DETECTION FAILURE</div>
+      <p>The "Health Check Service" account creation tactic highlights a failure not of perimeter security alone, but of <strong>behavioural anomaly detection</strong>. SIEM systems configured to alert on new admin account creation should have flagged this activity. The question MOVEit customers should ask is not only "were we patched?" but "were our logs monitored in real time, and did our detection rules cover this pattern?"</p>
+    </div>
+
+    <h3>Why Monitoring Failed</h3>
+    <p>
+      The speed of the attack — exploitation across thousands of targets within hours on a Saturday — reveals a structural monitoring challenge. Weekend timing is a well-known attacker strategy: Security Operations Centres (SOCs) are often understaffed on Saturdays, and automated alerting pipelines may not be configured to escalate with the same urgency as weekday incidents. From a GDPR Article 32 perspective, this raises questions about whether affected organisations maintained security measures "appropriate to the risk," including 24/7 monitoring.
+    </p>
+    <p>
+      Additionally, many victims — like the downstream clients of Zellis — had no direct visibility into their processor's infrastructure. They could not monitor Zellis's MOVEit deployment, and had no mechanism to detect that their employees' payroll data was being exfiltrated. This is precisely the gap that Article 28's processor agreement requirements are intended to close.
+    </p>
+  </section>
+
+  <!-- 4. GDPR -->
+  <section id="gdpr">
+    <h2><span class="section-num">04</span> GDPR Legal Analysis: Notification Obligations</h2>
+    <p>
+      The MOVEit breach is not simply a cybersecurity incident — it is a defining case study in how the GDPR's allocation of responsibilities between <span class="hl">data controllers</span> and <span class="hl">data processors</span> operates under conditions of supply-chain attack. This section analyses the case through Articles 4, 28, 32, 33, and 34 GDPR.
+    </p>
+
+    <div class="gdpr-grid">
+      <div class="gdpr-card">
+        <div class="gdpr-art">GDPR — ART. 4(8) &amp; 4(7)</div>
+        <h4>Controller vs Processor Definitions</h4>
+        <p>Zellis determines neither the purposes nor the means of processing BBC employees' payroll data — that determination is made by BBC (controller). Zellis processes data on BBC's instructions. The distinction determines who bears primary notification obligations.</p>
+      </div>
+      <div class="gdpr-card">
+        <div class="gdpr-art">GDPR — ART. 28</div>
+        <h4>Processor Obligations</h4>
+        <p>Art. 28(1) requires controllers to use only processors "providing sufficient guarantees" of security. Art. 28(3)(f) requires processor contracts to mandate security measures under Art. 32. Critically, Art. 28(2) requires <em>written authorisation</em> from the controller before a processor can engage a sub-processor — raising the question of whether Zellis's use of MOVEit was covered in its DPAs with BBC and others.</p>
+      </div>
+      <div class="gdpr-card">
+        <div class="gdpr-art">GDPR — ART. 32</div>
+        <h4>Security of Processing</h4>
+        <p>Both Progress Software (as a vendor), Zellis (as processor), and the controllers share responsibility for maintaining "appropriate technical and organisational measures." Failure to apply a critical patch within the exploitation window — or to detect a webshell creating admin accounts — is a strong indicator of inadequate security under Art. 32(1)(b).</p>
+      </div>
+      <div class="gdpr-card">
+        <div class="gdpr-art">GDPR — ART. 33</div>
+        <h4>Notification to Supervisory Authority</h4>
+        <p>Art. 33(1): controllers must notify the competent DPA "without undue delay and, where feasible, not later than 72 hours" after <em>becoming aware</em> of a breach. Art. 33(2): processors must notify the controller "without undue delay" upon becoming aware. The 9-day gap between exploitation (27 May) and Zellis's disclosure (5 June) warrants scrutiny under this framework.</p>
+      </div>
+      <div class="gdpr-card">
+        <div class="gdpr-art">GDPR — ART. 34</div>
+        <h4>Notification to Data Subjects</h4>
+        <p>Art. 34(1) requires communication to affected individuals when the breach is "likely to result in a high risk to the rights and freedoms" of those persons. Exposure of payroll data, National Insurance numbers, and bank details clearly meets this threshold, creating a direct obligation for BBC, BA, and Boots to notify their employees individually.</p>
+      </div>
+      <div class="gdpr-card">
+        <div class="gdpr-art">GDPR — ART. 25</div>
+        <h4>Data Protection by Design</h4>
+        <p>The SQL injection vulnerability in a data transfer tool suggests insufficient security testing at the design phase. Art. 25(1) requires that "data protection principles are implemented in an effective manner" and that "appropriate technical and organisational measures" are built in by default. CVE-2023-34362 suggests input validation was not a mandatory security requirement in MOVEit's development process.</p>
+      </div>
+    </div>
+
+    <h3>Article → Potential Violation → Case Evidence</h3>
+    <p>The table below maps each relevant GDPR provision to the specific potential violation in the MOVEit context and the factual evidence supporting it. This is an analytical framework, not a finding of infringement — final determinations rest with supervisory authorities.</p>
+
+    <table class="map-table">
+      <thead>
+        <tr>
+          <th>Article</th>
+          <th>Potential Violation</th>
+          <th>Evidence from MOVEit Case</th>
+          <th>Exposure</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-art">Art. 32(1)(b)</td>
+          <td class="col-violation">Failure to ensure ongoing resilience and confidentiality of processing systems</td>
+          <td class="col-evidence">Zellis continued to operate MOVEit Transfer in production despite the platform carrying an unpatched critical SQL injection flaw that allowed unauthenticated remote access. Exploitation occurred before the patch was available, but absence of compensating controls (WAF, anomaly detection) is documented.</td>
+          <td><span class="severity-high">HIGH — Zellis</span></td>
+        </tr>
+        <tr>
+          <td class="col-art">Art. 28(1)</td>
+          <td class="col-violation">Controllers failed to verify processor provides "sufficient guarantees" of security</td>
+          <td class="col-evidence">BBC, British Airways, Boots had no direct visibility into Zellis's infrastructure, and their DPAs did not appear to require ongoing security certification or patch management standards for the tools Zellis used to transfer their data.</td>
+          <td><span class="severity-med">MED — Controllers</span></td>
+        </tr>
+        <tr>
+          <td class="col-art">Art. 28(2)</td>
+          <td class="col-violation">Processor engaged sub-processor (Progress Software's platform) without adequate written authorisation or sub-processor security clauses</td>
+          <td class="col-evidence">Zellis's DPAs with controllers did not demonstrably require notification of critical software vulnerabilities or mandate security standards for the file-transfer tooling used in processing.</td>
+          <td><span class="severity-med">MED — Zellis</span></td>
+        </tr>
+        <tr>
+          <td class="col-art">Art. 33(1)</td>
+          <td class="col-violation">Failure to notify supervisory authority within 72 hours of becoming aware</td>
+          <td class="col-evidence">Exploitation began 27 May; Zellis confirmed the breach on 5 June (9 days later). Controllers were notified on 5 June, potentially triggering their own 72-hour clock from that date — though the ICO's guidance implies that informal awareness may start the clock earlier.</td>
+          <td><span class="severity-high">HIGH — Zellis / Controllers</span></td>
+        </tr>
+        <tr>
+          <td class="col-art">Art. 33(2)</td>
+          <td class="col-violation">Processor failed to notify controller without undue delay</td>
+          <td class="col-evidence">Zellis notified downstream controllers on 5 June, 9 days after exploitation began on 27 May. "Without undue delay" under EDPB guidance typically means hours, not days — particularly for a breach of confirmed payroll data exfiltration.</td>
+          <td><span class="severity-high">HIGH — Zellis</span></td>
+        </tr>
+        <tr>
+          <td class="col-art">Art. 34(1)</td>
+          <td class="col-violation">Failure to notify data subjects when high risk to rights and freedoms is established</td>
+          <td class="col-evidence">Exfiltrated data included National Insurance numbers, bank account details, and payroll figures — clearly meeting the "high risk" threshold. Controllers (BBC, BA, Boots) issued public statements but the speed and individual character of data subject notifications varied.</td>
+          <td><span class="severity-med">MED — Controllers</span></td>
+        </tr>
+        <tr>
+          <td class="col-art">Art. 25(1)</td>
+          <td class="col-violation">Data protection by design: insufficient security testing at development phase</td>
+          <td class="col-evidence">CVE-2023-34362 represents an OWASP Top-3 vulnerability class (SQL injection) in a product whose core function is handling sensitive corporate data. The CISA advisory notes the flaw was tested as early as July 2021, suggesting Progress Software's QA processes did not catch or remediate it.</td>
+          <td><span class="severity-med">MED — Progress Software (vendor, not processor)</span></td>
+        </tr>
+        <tr>
+          <td class="col-art">Art. 5(2)</td>
+          <td class="col-violation">Accountability: inability to demonstrate compliance with processing principles</td>
+          <td class="col-evidence">The cascade from Progress → Zellis → BBC/BA/Boots illustrates a chain where no party could demonstrably account for the full security perimeter of the processing operation — a structural failure of the accountability principle.</td>
+          <td><span class="severity-high">HIGH — All parties</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>The Third-Party Processor Problem: Why This Case is Different</h3>
+    <p>
+      What makes the MOVEit breach analytically significant — beyond its scale — is that it reveals a structural gap in GDPR's processor accountability chain under supply-chain attack conditions. Consider the position of Zellis's clients: they had contracted with Zellis (their processor) and presumably reviewed Zellis's security credentials. But they had no visibility into, and no contractual relationship with, <span class="hl">Progress Software</span> — Zellis's software vendor.
+    </p>
+    <p>
+      Under GDPR, the controller is responsible for assessing whether their processor provides sufficient guarantees (Art. 28(1)). But does that assessment extend to the security of every software tool the processor uses? The MOVEit case suggests that the answer, in practice, must be yes — or at minimum, that processor DPAs (Data Processing Agreements) must explicitly address sub-vendor security standards. The BBC could not audit Progress Software's secure development lifecycle, yet it bore responsibility for the breach affecting its employees' data.
+    </p>
+    <p>
+      This is what distinguishes the MOVEit case from a conventional direct breach: it is a case of <span class="hl">nth-party risk</span>, where the liability chain is several steps removed from the original controller, yet GDPR's accountability principle (Art. 5(2)) leaves no room for passing responsibility down that chain. The EDPB's Guidelines on Personal Data Breach Notification (07/2022) confirm that controllers cannot exempt themselves from Art. 33 obligations simply because the breach occurred at a processor's infrastructure.
+    </p>
+
+    <div class="info-box">
+      <div class="ib-title">LEGAL SIGNIFICANCE</div>
+      <p>The Zellis/BBC scenario illustrates why GDPR Art. 28(2) — requiring written authorisation before a processor engages a sub-processor — is not a bureaucratic formality. Had BBC's DPA with Zellis explicitly required notification of all sub-processing tools used (and security certifications for each), BBC would have had contractual grounds to demand timely notification and potential indemnification. The MOVEit case became a catalyst for legal teams across Europe to audit their DPAs for nth-party risk provisions.</p>
+    </div>
+  </section>
+
+  <!-- 5. LIABILITY & AFTERMATH -->
+  <section id="liability">
+    <h2><span class="section-num">05</span> Liability, Sanctions &amp; Regulatory Aftermath</h2>
+    <p>
+      The GDPR's accountability framework is not limited to notification obligations. Articles 82 and 83 create distinct civil liability and administrative sanction regimes that were directly implicated by the MOVEit breach. Understanding how these provisions apply to a supply-chain attack — where the technical failure occurred at a software vendor outside the formal processor chain — is one of the case's most significant legal lessons.
+    </p>
+
+    <h3>Civil Liability Under Article 82</h3>
+    <p>
+      Art. 82(1) GDPR grants any person who suffers material or non-material damage as a result of a GDPR infringement the right to receive compensation from the controller or processor responsible. In the MOVEit scenario, this creates overlapping liability exposure. Affected employees of BBC, British Airways, and Boots — whose payroll data, National Insurance numbers, and bank details were exfiltrated — are entitled to seek compensation from their employers as data controllers, regardless of the fact that the breach originated at Zellis, a downstream processor.
+    </p>
+    <p>
+      Art. 82(3) provides a partial exoneration: a controller or processor is not liable if it can prove the damage was "not in any way attributable to it." This is a high bar. In the Zellis scenario, controllers like BBC would need to demonstrate they conducted adequate due diligence on Zellis's security practices under Art. 28(1) — a difficult argument if their DPAs did not require Zellis to maintain patch management policies or notify controllers of critical software vulnerabilities in their processing infrastructure.
+    </p>
+    <p>
+      The joint and several liability mechanism under Art. 82(4) is particularly relevant here: where both a controller and a processor are responsible for damage, each may be held liable for the full amount of damages, with the right to seek a proportional contribution from the other party. This creates strong incentives — in litigation or settlement — for BBC to seek indemnification from Zellis, and for Zellis to in turn pursue Progress Software through contract law (though Progress, as a mere software vendor, falls outside the formal GDPR processor definition).
+    </p>
+
+    <h3>Administrative Sanctions Under Article 83</h3>
+    <p>
+      Art. 83 GDPR distinguishes two tiers of administrative fines. Violations of security obligations under Art. 32, or of processor requirements under Art. 28, attract fines of up to <strong>€10 million or 2% of global annual turnover</strong> (Art. 83(4)). Violations of core principles, including the accountability principle under Art. 5(2) and special category data protections under Art. 9, attract the higher tier of up to <strong>€20 million or 4% of global annual turnover</strong> (Art. 83(5)).
+    </p>
+    <p>
+      In the context of MOVEit, the most probable fine exposure for controllers like BBC or British Airways falls under Art. 83(4): failure to implement adequate technical measures under Art. 32 (by not contractually requiring their processor to maintain current security patches), and failure to comply with Art. 28 processor requirements (if DPAs did not cover sub-processor security). For Zellis itself, the exposure is more direct: as a processor that failed to patch a known critical vulnerability within the exploitation window, the absence of adequate security measures under Art. 32(1) is well-evidenced.
+    </p>
+
+    <div class="info-box">
+      <div class="ib-title">REGULATORY NOTE — ICO RESPONSE</div>
+      <p>The UK Information Commissioner's Office (ICO) confirmed it was investigating the MOVEit breach in the UK. British Airways had already received a £20 million fine from the ICO in 2020 following the 2018 Magecart breach — a precedent that informed the legal risk calculus for the 2023 incident. As of the time of writing, formal enforcement decisions against Zellis or the downstream controllers had not been published, though the ICO's investigation remains ongoing. Several affected organisations issued public statements confirming they had notified the ICO, implying compliance with the Art. 33 72-hour obligation — though the adequacy of those notifications is a separate matter. <sup>[L3]</sup></p>
+    </div>
+
+    <h3>The Progress Software Question</h3>
+    <p>
+      A structurally important — and unresolved — question is whether Progress Software bears any direct GDPR exposure. Progress is not a GDPR data processor: it does not process personal data on behalf of MOVEit customers; it produces software that customers deploy in their own environments. However, the US Securities and Exchange Commission (SEC) opened a formal investigation into Progress Software in October 2023, examining whether the company met its disclosure obligations regarding the vulnerability. In parallel, class action litigation in the United States named Progress as a defendant. Under EU law, Progress's GDPR exposure would likely need to be routed through product liability frameworks or tortious claims rather than direct GDPR enforcement — a gap in the regulation that the NIS2 Directive (transposed from October 2024) begins to address by imposing security obligations on ICT product manufacturers.
+    </p>
+  </section>
+
+  </section>
+
+  <!-- 6. PRECEDENTS -->
+  <section id="precedents">
+    <h2><span class="section-num">06</span> Comparative Precedents</h2>
+    <p>MOVEit does not exist in isolation. Supply-chain and third-party data breaches have been a defining feature of the cybersecurity landscape since 2017. Comparing MOVEit to three structurally similar cases — Equifax (2017), SolarWinds (2020), and Blackbaud (2020) — clarifies what is distinctive about the MOVEit incident from a GDPR liability perspective and what it shares with prior enforcement patterns.</p>
+
+    <div class="compare-grid">
+      <div class="compare-card">
+        <div class="cc-header">
+          <div class="cc-name">Equifax</div>
+          <div class="cc-year">2017</div>
+        </div>
+        <div class="cc-tag">UNPATCHED KNOWN VULNERABILITY · 147M RECORDS</div>
+        <p>Equifax, a US credit reporting agency, suffered a breach through an unpatched Apache Struts vulnerability (CVE-2017-5638). The flaw had been public and patchable for 68 days before exploitation. The breach exposed 147 million individuals' SSNs, birth dates, and financial data.</p>
+        <p><strong>Enforcement:</strong> US FTC settlement of USD 575 million; UK ICO fine of £500,000 (pre-GDPR cap); FCA fine of £11.16 million in 2023 for failing to protect UK consumer data.</p>
+        <div class="cc-diff">Vs MOVEit: Equifax had time to patch and failed; MOVEit victims had no patch available at exploitation. But the absence of compensating controls is structurally identical.</div>
+      </div>
+
+      <div class="compare-card">
+        <div class="cc-header">
+          <div class="cc-name">SolarWinds</div>
+          <div class="cc-year">2020</div>
+        </div>
+        <div class="cc-tag">SUPPLY-CHAIN · SOFTWARE BUILD COMPROMISE · 18,000+ ORGS</div>
+        <p>Nation-state actors (APT29/Cozy Bear) compromised SolarWinds' software build pipeline, injecting malicious code into the Orion platform used by 18,000+ organisations, including US federal agencies. Unlike MOVEit, the compromise was at source — in the vendor's own build process, not through a post-deployment vulnerability.</p>
+        <p><strong>Enforcement:</strong> SEC charged SolarWinds with securities fraud (2023) for misleading investors about cybersecurity practices. EU regulatory action was limited by the primarily US-government nature of the victims.</p>
+        <div class="cc-diff">Vs MOVEit: SolarWinds involved state-level actors and was practically undetectable; MOVEit used known SQLi techniques. However, both cases illustrate the same GDPR gap: controllers cannot audit their processors' entire toolchain.</div>
+      </div>
+
+      <div class="compare-card">
+        <div class="cc-header">
+          <div class="cc-name">Blackbaud</div>
+          <div class="cc-year">2020</div>
+        </div>
+        <div class="cc-tag">SAAS PROCESSOR BREACH · CHARITY SECTOR · RANSOMWARE</div>
+        <p>Blackbaud, a cloud software provider used extensively by charities, universities, and healthcare organisations, suffered a ransomware breach affecting hundreds of its clients' donor and beneficiary data. Blackbaud paid the ransom and initially withheld key facts from clients — including that financial data had been exfiltrated — for months.</p>
+        <p><strong>Enforcement:</strong> ICO fine of £7.5 million (2023) for security failures and inadequate breach notification. FTC order (2024) requiring comprehensive security programme. This is the closest structural precedent to Zellis's position in the MOVEit case.</p>
+        <div class="cc-diff">Vs MOVEit: Blackbaud's deliberate concealment of exfiltration facts is directly comparable to the delayed notification question in the Zellis scenario. The ICO's Blackbaud fine provides a concrete enforcement baseline for how UK regulators treat processor notification failures.</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <div class="ib-title">KEY COMPARATIVE INSIGHT</div>
+      <p>Across all three precedents and MOVEit, supervisory authorities have consistently held that: (a) failure to patch known vulnerabilities is treated as inadequate security under the applicable framework; (b) processors who delay or mischaracterise breach notifications face higher sanctions than those who notify promptly; and (c) scale alone does not determine liability — the Blackbaud fine (£7.5M) was issued against a company far smaller than the BBC or British Airways. The MOVEit case's distinctive contribution to this body of precedent lies in the fourth-party risk question: whether a controller can be held liable for a breach that traces to a vendor its processor used, with no direct contractual relationship to the controller.</p>
+    </div>
+  </section>
+
+  <!-- 7. LESSONS LEARNED -->
+  <section id="lessons">
+    <h2><span class="section-num">07</span> Lessons Learned &amp; Compliance Checklist</h2>
+    <p>The MOVEit breach produced a set of operational conclusions that legal and compliance teams across the EU and UK translated into immediate DPA audit programmes and procurement policy revisions. The following lessons are grounded in the specific failures identified in the case and the EDPB and ICO guidance that followed.</p>
+
+    <div class="lessons-grid">
+      <div class="lesson-card">
+        <div class="lc-num">LESSON 01 — PROCESSOR DUE DILIGENCE</div>
+        <div class="lc-title">Art. 28(1) review must include the processor's toolchain</div>
+        <p>Selecting a processor based on ISO 27001 certification or a generic security questionnaire is insufficient. DPA due diligence must now explicitly ask: what critical third-party software does this processor use for data transfer and processing, and what are their patch management and vulnerability disclosure policies?</p>
+      </div>
+      <div class="lesson-card">
+        <div class="lc-num">LESSON 02 — CONTRACT LANGUAGE</div>
+        <div class="lc-title">DPAs must mandate sub-processor security standards</div>
+        <p>Art. 28(2) clauses requiring written authorisation for sub-processors should be expanded to require disclosure of critical software dependencies, evidence of timely patch management, and contractual rights for the controller to audit or require independent security audits of the processor's infrastructure — including the tools it uses.</p>
+      </div>
+      <div class="lesson-card">
+        <div class="lc-num">LESSON 03 — NOTIFICATION CHAIN</div>
+        <div class="lc-title">The 72-hour clock runs from the processor's awareness, not the controller's</div>
+        <p>Controllers must contractually require processors to notify them within a defined window — the EDPB recommends this be shorter than the controller's own 72-hour obligation. A DPA clause requiring 24-hour processor-to-controller notification gives controllers adequate time to assess and notify their DPA without breaching Art. 33(1).</p>
+      </div>
+      <div class="lesson-card">
+        <div class="lc-num">LESSON 04 — TECHNICAL CONTROLS</div>
+        <div class="lc-title">Compensating controls matter when patches are unavailable</div>
+        <p>CVE-2023-34362 was exploited before a patch existed. Organisations should maintain compensating controls for critical data-transfer infrastructure: Web Application Firewalls (WAFs) filtering SQL injection patterns, behavioural anomaly detection for new admin account creation, and network segmentation isolating file-transfer services from the broader environment.</p>
+      </div>
+      <div class="lesson-card">
+        <div class="lc-num">LESSON 05 — MONITORING</div>
+        <div class="lc-title">Weekend and off-hours SOC coverage is an Art. 32 obligation</div>
+        <p>The MOVEit attack was launched on a Saturday precisely because SOC staffing is typically reduced. Art. 32's "appropriate measures" standard must include 24/7 monitoring of critical infrastructure — not as a best practice, but as a baseline expectation that supervisory authorities will apply when assessing whether a breach was detectable and preventable.</p>
+      </div>
+      <div class="lesson-card">
+        <div class="lc-num">LESSON 06 — NIS2 ALIGNMENT</div>
+        <div class="lc-title">NIS2 (2024) closes some of the gaps MOVEit exposed</div>
+        <p>The NIS2 Directive, transposed into EU member state law from October 2024, imposes supply-chain security obligations directly on operators of essential services and important entities — requiring risk assessments of their vendor relationships. Where GDPR focuses on personal data, NIS2 covers the broader security posture, creating overlapping obligations that together more directly address the Progress Software / Zellis gap.</p>
+      </div>
+    </div>
+
+    <h3>Compliance Checklist for Organisations Using Third-Party Data Processors</h3>
+    <ul class="checklist">
+      <li>Audit all active DPAs: do they name the processor's critical software dependencies and require notification of vulnerabilities affecting personal data?</li>
+      <li>Verify Art. 28(2) sub-processor authorisation clauses extend to the software toolchain, not just named sub-processors</li>
+      <li>Require processors to contractually commit to 24-hour breach notification to the controller</li>
+      <li>Include processor patch management SLAs in DPAs (e.g. critical patches applied within 24h of vendor release)</li>
+      <li>Conduct or commission security assessments of processors' data-transfer infrastructure at least annually</li>
+      <li>Confirm SIEM/anomaly detection covers new admin account creation and off-hours access patterns</li>
+      <li>Test data subject notification procedures: can you identify and contact affected individuals within 72h of a confirmed breach?</li>
+      <li>Review cross-border data flow documentation: does a breach at a UK/US processor trigger EU DPA notification obligations, and which authority leads?</li>
+      <li>Document all breach response actions with timestamps (Art. 33(5) requires this regardless of whether notification is required)</li>
+    </ul>
+  </section>
+
+  <!-- 8. TOOL -->
+  <section id="tool-section">
+    <h2><span class="section-num">08</span> GDPR Breach Assessment Tool</h2>
+
+    <div class="tool-framing">
+      <div class="tf-label">What this demonstrates</div>
+      <p>This tool operationalises the legal analysis above into executable logic — mapping GDPR notification obligations (Art. 33, 34, 28) onto a decision-tree classifier. It was built to show how legal reasoning can be encoded into interactive software. The underlying Python classifier is available on <a href="https://github.com/pesedo00" target="_blank">GitHub</a>.</p>
+    </div>
+
+    <div class="info-box">
+      <div class="ib-title">SCORING METHODOLOGY NOTE</div>
+      <p>The risk score is a <strong>heuristic orientation tool</strong>, not a legally binding assessment. The weighting logic is derived from the risk factors enumerated in EDPB Guidelines 9/2022 on Personal Data Breach Notification (§§ 3.1–3.4), which identify data sensitivity, scale, breach type, and likelihood of harm as the primary factors bearing on notification obligations. The score does not replace a legal analysis and should not be relied upon as professional advice. High scores correlate with scenarios where EDPB Guidelines indicate a <em>prima facie</em> notification obligation; low scores indicate scenarios where the threshold is less likely to be met, but a documented risk assessment is still required under Art. 33(5).</p>
+    </div>
+
+    <p>
+      Given a hypothetical data breach scenario, the tool determines notification obligations under Articles 33 and 34 GDPR, assesses whether Art. 28 processor obligations apply, and produces a risk score with recommended actions.
+    </p>
+
+    <div id="tool">
+      <div class="tool-intro">
+        // GDPR BREACH CLASSIFIER v1.0 — ART. 33, 34, 28 ASSESSMENT<br>
+        // Edoardo Pes — Law &amp; Technology, University of Padova<br>
+        // Answer all questions to generate an assessment report.
+      </div>
+
+      <!-- Q1 -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q1</span> What is your organisation's role in this processing activity?</div>
+        <div class="options">
+          <label class="opt-label"><input type="radio" name="q1" value="controller"> Data Controller (you determine purposes and means of processing)</label>
+          <label class="opt-label"><input type="radio" name="q1" value="processor"> Data Processor (you process data on behalf of a controller)</label>
+          <label class="opt-label"><input type="radio" name="q1" value="joint"> Joint Controller (you jointly determine purposes with another party)</label>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q2</span> What categories of personal data were exposed?</div>
+        <div class="options">
+          <label class="opt-label"><input type="radio" name="q2" value="special"> Special categories (health, biometric, ethnic origin, political opinion, etc.) — Art. 9</label>
+          <label class="opt-label"><input type="radio" name="q2" value="financial"> Financial / payroll data (bank details, salary, National Insurance numbers)</label>
+          <label class="opt-label"><input type="radio" name="q2" value="contact"> Standard contact/identification data (name, email, address)</label>
+          <label class="opt-label"><input type="radio" name="q2" value="anonymous"> Anonymised or pseudonymised data only</label>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q3</span> How many data subjects are potentially affected?</div>
+        <div class="options">
+          <label class="opt-label"><input type="radio" name="q3" value="large"> Large-scale (&gt; 1,000 individuals)</label>
+          <label class="opt-label"><input type="radio" name="q3" value="medium"> Medium-scale (100 – 1,000 individuals)</label>
+          <label class="opt-label"><input type="radio" name="q3" value="small"> Small-scale (&lt; 100 individuals)</label>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q4</span> What is the nature of the breach?</div>
+        <div class="options">
+          <label class="opt-label"><input type="radio" name="q4" value="exfil"> Confirmed data exfiltration by a malicious third party (ransomware / attacker)</label>
+          <label class="opt-label"><input type="radio" name="q4" value="access"> Unauthorised access (access confirmed but exfiltration unconfirmed)</label>
+          <label class="opt-label"><input type="radio" name="q4" value="loss"> Accidental loss or destruction (hardware failure, deletion, lost device)</label>
+          <label class="opt-label"><input type="radio" name="q4" value="internal"> Accidental internal disclosure (wrong recipient, misconfigured share)</label>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q5</span> When did you first become aware of the breach?</div>
+        <div class="options">
+          <label class="opt-label"><input type="radio" name="q5" value="under24"> Less than 24 hours ago</label>
+          <label class="opt-label"><input type="radio" name="q5" value="under72"> Between 24 and 72 hours ago</label>
+          <label class="opt-label"><input type="radio" name="q5" value="over72"> More than 72 hours ago</label>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q6</span> Was a third-party processor or sub-processor involved?</div>
+        <div class="options">
+          <label class="opt-label"><input type="radio" name="q6" value="yes_dpa"> Yes — and we have a signed Data Processing Agreement (DPA) with them</label>
+          <label class="opt-label"><input type="radio" name="q6" value="yes_nodpa"> Yes — but we do not have a signed DPA or it does not cover sub-processors</label>
+          <label class="opt-label"><input type="radio" name="q6" value="no"> No — the breach occurred entirely within our own systems</label>
+        </div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q7</span> Are the affected individuals likely to suffer serious harm from this breach?</div>
+        <div class="options">
+          <label class="opt-label"><input type="radio" name="q7" value="yes"> Yes — identity theft, financial loss, discrimination, or significant distress are plausible outcomes</label>
+          <label class="opt-label"><input type="radio" name="q7" value="possible"> Possible — some risk but low probability given data type or rapid containment</label>
+          <label class="opt-label"><input type="radio" name="q7" value="no"> Unlikely — data is low-sensitivity or breach was fully contained before any access</label>
+        </div>
+      </div>
+
+      <button class="run-btn" onclick="runAssessment()">▶ GENERATE GDPR ASSESSMENT REPORT</button>
+
+      <!-- RESULT -->
+      <div id="result">
+        <div class="result-header">
+          <div id="risk-badge-el" class="risk-badge risk-high">HIGH RISK</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--text-dim)" id="result-summary"></div>
+        </div>
+
+        <div class="score-bar-wrap">
+          <div class="score-label">
+            <span>Overall Risk Score</span>
+            <span id="score-num">—</span>
+          </div>
+          <div class="score-bar">
+            <div class="score-fill" id="score-fill" style="width:0%;background:var(--red)"></div>
+          </div>
+        </div>
+
+        <div class="result-grid" id="result-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <h3 style="margin-top:24px">Recommended Actions</h3>
+        <ul class="rec-list" id="rec-list"></ul>
+
+        <button class="reset-btn" onclick="resetTool()">↺ RESET ASSESSMENT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. BIBLIOGRAPHY -->
+  <section id="refs">
+    <h2><span class="section-num">09</span> Bibliography &amp; Sources</h2>
+    <p style="font-size:14px;color:var(--text-dim);margin-bottom:20px">Sources are cited in standard author-date-title format. All URLs verified as accessible as of March 2026. Web sources cited with full title and publication details.</p>
+
+    <div class="citations">
+      <div class="cite-item">
+        <div class="cite-num">[1]</div>
+        <div class="cite-body">ORX News Research Team (2023). <em>MOVEit Transfer Data Breaches — Deep Dive</em>. Operational Risk Exchange. Retrieved March 2025. <a href="https://orx.org/resource/moveit-transfer-data-breaches" target="_blank">https://orx.org/resource/moveit-transfer-data-breaches</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[2]</div>
+        <div class="cite-body">Mandiant / Google Threat Intelligence (2023). <em>Suspected FIN11 Activity Targeting MOVEit Transfer</em>. Google Cloud Blog, Mandiant Threat Intelligence. Note: Mandiant's timeline analysis is referenced across multiple secondary investigations. For the academic context, see also: UK National Cyber Security Centre (NCSC), <em>Alert: SQL Injection Vulnerability in MOVEit Transfer</em> (June 2023). <a href="https://www.ncsc.gov.uk/news/alert-sql-injection-vulnerability-in-moveit-transfer" target="_blank">https://www.ncsc.gov.uk/news/alert-sql-injection-vulnerability-in-moveit-transfer</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[3]</div>
+        <div class="cite-body">CISA / FBI (7 June 2023). <em>#StopRansomware: CL0P Ransomware Gang Exploits CVE-2023-34362 MOVEit Vulnerability</em>. Cybersecurity Advisory AA23-158A. US Cybersecurity and Infrastructure Security Agency. <a href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-158a" target="_blank">https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-158a</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[4]</div>
+        <div class="cite-body">Kroll (2023). <em>MOVEit Transfer Vulnerability: Threat Intelligence Update</em>. Kroll Cyber Risk. Includes observed exploitation telemetry ("activity across multiple organisations within seconds or minutes"). Referenced in subsequent CISA advisory AA23-158A. <a href="https://www.kroll.com/en/insights/publications/cyber/moveit-transfer-vulnerability-threat-intelligence" target="_blank">https://www.kroll.com/en/insights/publications/cyber/moveit-transfer-vulnerability-threat-intelligence</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[5]</div>
+        <div class="cite-body">Progress Software (2023). <em>MOVEit Transfer Critical Vulnerability — CVE-2023-34362 (May 2023)</em>. Progress Community Knowledge Base. <a href="https://community.progress.com/s/article/MOVEit-Transfer-Critical-Vulnerability-31May2023" target="_blank">https://community.progress.com/s/article/MOVEit-Transfer-Critical-Vulnerability-31May2023</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[6]</div>
+        <div class="cite-body">BBC News (5 June 2023). <em>Zellis payroll data breach: BBC and British Airways among those affected</em>. BBC. <a href="https://www.bbc.co.uk/news/technology-65814029" target="_blank">https://www.bbc.co.uk/news/technology-65814029</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[7]</div>
+        <div class="cite-body">Flashpoint Intelligence (2023). <em>The Latest on Clop Ransomware and the MOVEit Vulnerability</em>. Flashpoint Blog. <a href="https://flashpoint.io/blog/clop-ransomware-moveit-vulnerability/" target="_blank">https://flashpoint.io/blog/clop-ransomware-moveit-vulnerability/</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[8]</div>
+        <div class="cite-body">Goodin, D. (5 June 2023). <em>Mass exploitation of critical MOVEit flaw is ransacking orgs big and small</em>. Ars Technica. <a href="https://arstechnica.com/information-technology/2023/06/mass-exploitation-of-critical-moveit-flaw-is-ransacking-orgs-big-and-small/" target="_blank">https://arstechnica.com/information-technology/2023/06/mass-exploitation-of-critical-moveit-flaw-is-ransacking-orgs-big-and-small/</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[9]</div>
+        <div class="cite-body">Montague, Z. (15 June 2023). <em>Russian Ransomware Group Breached Federal Agencies in Cyberattack</em>. The New York Times. <a href="https://www.nytimes.com/2023/06/15/us/politics/russian-ransomware-cyberattack-clop-moveit.html" target="_blank">https://www.nytimes.com/2023/06/15/us/politics/russian-ransomware-cyberattack-clop-moveit.html</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[10]</div>
+        <div class="cite-body">Emsisoft Malware Lab (October 2023). <em>The Cost of Ransomware in 2023 — MOVEit running totals</em>. Referenced in ORX News Deep Dive and Hadrian Blog (see [1][4]).</div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[11]</div>
+        <div class="cite-body">Computer Weekly (2024). <em>More data stolen in 2023 MOVEit attacks comes to light</em>. Computer Weekly / TechTarget. <a href="https://www.computerweekly.com/news/366615522/More-data-stolen-in-2023-MOVEit-attacks-comes-to-light" target="_blank">https://www.computerweekly.com/news/366615522/More-data-stolen-in-2023-MOVEit-attacks-comes-to-light</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[L1]</div>
+        <div class="cite-body">European Parliament and Council (2016). <em>Regulation (EU) 2016/679 of 27 April 2016 on the protection of natural persons with regard to the processing of personal data (General Data Protection Regulation — GDPR)</em>. Official Journal of the European Union, L 119. <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679" target="_blank">https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[L2]</div>
+        <div class="cite-body">European Data Protection Board (2022). <em>Guidelines 9/2022 on Personal Data Breach Notification under GDPR — Version 2.0</em>. EDPB. <a href="https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-092022-personal-data-breach-notification-under_en" target="_blank">https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-092022-personal-data-breach-notification-under_en</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[L3]</div>
+        <div class="cite-body">Information Commissioner's Office (2023). <em>ICO Statement on MOVEit Data Breach Investigation</em>. ICO. <a href="https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2023/06/ico-statement-moveit/" target="_blank">https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2023/06/ico-statement-moveit/</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[L4]</div>
+        <div class="cite-body">European Union Agency for Cybersecurity — ENISA (2023). <em>ENISA Threat Landscape 2023</em>. ENISA. Chapter 4 (Ransomware), pp. 32–47. <a href="https://www.enisa.europa.eu/publications/enisa-threat-landscape-2023" target="_blank">https://www.enisa.europa.eu/publications/enisa-threat-landscape-2023</a></div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[A1]</div>
+        <div class="cite-body">Lynskey, O. (2015). <em>The Foundations of EU Data Protection Law</em>. Oxford University Press. Ch. 5 (Accountability and the controller-processor relationship), pp. 178–212.</div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[A2]</div>
+        <div class="cite-body">Voigt, P. &amp; von dem Bussche, A. (2017). <em>The EU General Data Protection Regulation (GDPR): A Practical Guide</em>. Springer. Commentary on Art. 28 (sub-processor chains), Art. 32 (security measures), and Art. 33–34 (breach notification), pp. 140–185.</div>
+      </div>
+      <div class="cite-item">
+        <div class="cite-num">[A3]</div>
+        <div class="cite-body">Hijmans, H. (2016). <em>The European Union as Guardian of Internet Privacy</em>. Springer. Discussion of accountability principle and enforcement gaps in multi-party processing chains, pp. 311–338.</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page -->
+
+<footer>
+  <div class="page">
+    <p style="font-size:14px;color:var(--text-bright);margin-bottom:6px;font-family:var(--display);font-weight:700">Edoardo Pes</p>
+    <p style="margin-bottom:10px">Law &amp; Technology · University of Padova · <a href="https://pesedo00.github.io/en.html">Portfolio</a> · <a href="https://github.com/pesedo00">GitHub</a></p>
+    <p style="font-size:10.5px;margin-bottom:6px">Produced with AI assistance (Claude, Anthropic) for source research, formatting, and review. All legal analysis, interpretive choices, argument construction, and editorial judgements are the author's own. AI-assisted content has been critically reviewed and verified against primary sources.</p>
+    <p style="font-size:10.5px;color:var(--text-dim)">© 2026 Edoardo Pes. Case study for portfolio purposes. Not legal advice.</p>
+  </div>
+</footer>
+
+<script>
+function runAssessment() {
+  const get = (name) => {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : null;
+  };
+
+  const q1 = get('q1'), q2 = get('q2'), q3 = get('q3'),
+        q4 = get('q4'), q5 = get('q5'), q6 = get('q6'), q7 = get('q7');
+
+  if ([q1,q2,q3,q4,q5,q6,q7].some(v => v === null)) {
+    alert('Please answer all questions before generating the assessment.');
+    return;
+  }
+
+  // ── SCORING ──
+  let score = 0;
+
+  // Data sensitivity
+  if (q2 === 'special')   score += 30;
+  if (q2 === 'financial') score += 22;
+  if (q2 === 'contact')   score += 12;
+  if (q2 === 'anonymous') score += 0;
+
+  // Scale
+  if (q3 === 'large')  score += 20;
+  if (q3 === 'medium') score += 12;
+  if (q3 === 'small')  score += 5;
+
+  // Breach type
+  if (q4 === 'exfil')    score += 25;
+  if (q4 === 'access')   score += 15;
+  if (q4 === 'loss')     score += 10;
+  if (q4 === 'internal') score += 8;
+
+  // Harm potential
+  if (q7 === 'yes')      score += 20;
+  if (q7 === 'possible') score += 10;
+  if (q7 === 'no')       score += 0;
+
+  // Missing DPA penalty
+  if (q6 === 'yes_nodpa') score += 5;
+
+  score = Math.min(score, 100);
+
+  // ── NOTIFICATION ART. 33 ──
+  let art33 = 'YES — required';
+  let art33class = 'rc-yes';
+  let art33detail = '';
+
+  if (q2 === 'anonymous') {
+    art33 = 'NOT REQUIRED';
+    art33class = 'rc-no';
+    art33detail = 'Anonymised data falls outside GDPR scope (Recital 26).';
+  } else if (q1 === 'processor') {
+    art33 = 'NOTIFY CONTROLLER';
+    art33class = 'rc-maybe';
+    art33detail = 'As processor, you must notify the controller without undue delay (Art. 33(2)). The controller then assesses DPA notification.';
+  } else {
+    art33detail = 'As controller, notify the competent supervisory authority (DPA) within 72 hours of becoming aware (Art. 33(1)).';
+    if (q5 === 'over72') art33detail += ' ⚠ 72-hour window may already have elapsed — document justification for delay (Art. 33(1) allows "where feasible").';
+  }
+
+  // ── NOTIFICATION ART. 34 ──
+  let art34 = 'ASSESS REQUIRED';
+  let art34class = 'rc-maybe';
+  let art34detail = '';
+
+  if (q2 === 'anonymous') {
+    art34 = 'NOT REQUIRED';
+    art34class = 'rc-no';
+    art34detail = 'No personal data at risk.';
+  } else if (q7 === 'yes' && (q2 === 'special' || q2 === 'financial')) {
+    art34 = 'YES — required';
+    art34class = 'rc-yes';
+    art34detail = 'High-sensitivity data + high harm probability: communication to affected individuals is required (Art. 34(1)).';
+  } else if (q7 === 'no') {
+    art34 = 'LIKELY NOT REQUIRED';
+    art34class = 'rc-no';
+    art34detail = 'Low harm risk may allow you to document the assessment and not notify subjects (Art. 34(1) threshold not met), but document your reasoning.';
+  } else {
+    art34detail = 'Conduct a risk assessment. If likelihood of significant harm exists, notify data subjects without undue delay (Art. 34(1)).';
+  }
+
+  // ── ART. 28 DPA STATUS ──
+  let art28 = '—';
+  let art28class = 'rc-maybe';
+  let art28detail = '';
+
+  if (q6 === 'yes_dpa') {
+    art28 = 'DPA IN PLACE';
+    art28class = 'rc-no';
+    art28detail = 'Review DPA for incident notification clauses and processor liability provisions.';
+  } else if (q6 === 'yes_nodpa') {
+    art28 = 'DPA MISSING / INCOMPLETE';
+    art28class = 'rc-yes';
+    art28detail = '⚠ Urgent: absence of a signed DPA or incomplete sub-processor coverage is itself a GDPR violation (Art. 28(3)). Remediate immediately.';
+  } else {
+    art28 = 'N/A (internal)';
+    art28class = 'rc-maybe';
+    art28detail = 'No processor relationship — focus on Art. 32 internal security obligations.';
+  }
+
+  // ── RISK LEVEL ──
+  let riskLevel, riskClass;
+  if (score >= 65) { riskLevel = 'HIGH RISK'; riskClass = 'risk-high'; }
+  else if (score >= 35) { riskLevel = 'MEDIUM RISK'; riskClass = 'risk-med'; }
+  else { riskLevel = 'LOW RISK'; riskClass = 'risk-low'; }
+
+  // ── RECOMMENDATIONS ──
+  const recs = [];
+  if (q1 !== 'processor' && q2 !== 'anonymous') recs.push('Notify supervisory authority (Art. 33) — prepare incident description, categories/volume of data, likely consequences, and mitigation measures.');
+  if (q1 === 'processor') recs.push('Notify your data controller(s) immediately — provide full incident details including affected data categories, estimated volume, and containment measures.');
+  if (art34 === 'YES — required') recs.push('Notify affected data subjects (Art. 34) — communication must include nature of breach, DPO contact, likely consequences, and mitigation steps.');
+  if (q6 === 'yes_nodpa') recs.push('Remediate DPA absence: execute a GDPR-compliant Data Processing Agreement with your processor immediately (Art. 28(3)).');
+  if (q5 === 'over72' && q1 !== 'processor' && q2 !== 'anonymous') recs.push('72-hour window elapsed: document reasons for delay in notification. Art. 33(1) permits late notification with justification, but regulators scrutinise this.');
+  if (q4 === 'exfil') recs.push('Conduct forensic investigation to determine scope of exfiltration, isolate affected systems, and preserve logs for regulatory inquiry.');
+  recs.push('Document all breach response actions with timestamps — Art. 33(5) requires controllers to document breaches regardless of notification obligation.');
+  if (q2 === 'special') recs.push('Special category data breached: heightened exposure to regulatory fines (up to 4% global annual turnover under Art. 83(4)/(5)). Consider engaging a DPO or external legal counsel immediately.');
+
+  // ── RENDER ──
+  document.getElementById('risk-badge-el').className = 'risk-badge ' + riskClass;
+  document.getElementById('risk-badge-el').textContent = riskLevel;
+  document.getElementById('result-summary').textContent = `Score: ${score}/100 · ${recs.length} action items identified`;
+  document.getElementById('score-num').textContent = `${score}/100`;
+
+  const fill = document.getElementById('score-fill');
+  fill.style.width = '0%';
+  fill.style.background = score >= 65 ? 'var(--red)' : score >= 35 ? 'var(--amber)' : 'var(--green)';
+  setTimeout(() => { fill.style.width = score + '%'; }, 100);
+
+  document.getElementById('result-grid').innerHTML = `
+    <div class="result-card">
+      <div class="rc-label">ART. 33 — DPA NOTIFICATION</div>
+      <div class="rc-value ${art33class}">${art33}</div>
+      <p style="font-size:12px;color:var(--text-dim);margin-top:8px">${art33detail}</p>
+    </div>
+    <div class="result-card">
+      <div class="rc-label">ART. 34 — DATA SUBJECT NOTIFICATION</div>
+      <div class="rc-value ${art34class}">${art34}</div>
+      <p style="font-size:12px;color:var(--text-dim);margin-top:8px">${art34detail}</p>
+    </div>
+    <div class="result-card">
+      <div class="rc-label">ART. 28 — DPA / PROCESSOR STATUS</div>
+      <div class="rc-value ${art28class}">${art28}</div>
+      <p style="font-size:12px;color:var(--text-dim);margin-top:8px">${art28detail}</p>
+    </div>
+  `;
+
+  document.getElementById('rec-list').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+
+  const result = document.getElementById('result');
+  result.style.display = 'block';
+  result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetTool() {
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+  const result = document.getElementById('result');
+  result.style.display = 'none';
+  document.getElementById('score-fill').style.width = '0%';
+}
+</script>
+
+</body>
+</html>
